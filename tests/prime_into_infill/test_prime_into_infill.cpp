@@ -28,6 +28,9 @@ DynamicPrintConfig tool_changer_config(bool prime_into_infill, bool tool_changer
     config.set_key_value("filament_colour", new ConfigOptionStrings({"#FF0000", "#00FF00"}));
     config.set_key_value("filament_type", new ConfigOptionStrings({"PLA", second_type}));
     config.set_key_value("filament_prime_volume", new ConfigOptionFloats({30., 30.}));
+    // One entry per filament: the slicer indexes these maps by filament.
+    config.set_key_value("filament_map", new ConfigOptionInts({1, 1}));
+    config.set_key_value("filament_volume_map", new ConfigOptionInts({0, 0}));
     config.set_key_value("sparse_infill_density", new ConfigOptionPercent(20));
     config.set_key_value("prime_into_infill", new ConfigOptionBool(prime_into_infill));
     config.set_key_value("use_relative_e_distances", new ConfigOptionBool(true));
