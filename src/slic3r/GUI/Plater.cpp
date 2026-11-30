@@ -13386,7 +13386,7 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                         MessageDialog dlg(q,
                                           _L("The object size in the file is very small. Would you like to import it using millimeters as the default unit?"),
                                           _L("Object too small"), wxICON_QUESTION | wxYES_NO);
-                        if (dlg.ShowModal() == wxID_YES) {
+                        if ((mcp_require_interactive_import("A very small object without a unit needs a unit decision"), dlg.ShowModal()) == wxID_YES) {
                             double scale = 1.;
                             if (total_volume < 0.008) {
                                 BOOST_LOG_TRIVIAL(warning) << "file without unit seems in meter units, convert to millimeters:" << filename;
