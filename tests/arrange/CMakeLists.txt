@@ -7,7 +7,9 @@ add_executable(${_TEST_NAME}_tests
     test_raster_arrange.cpp
 )
 target_include_directories(${_TEST_NAME}_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
-target_link_libraries(${_TEST_NAME}_tests test_common libslic3r)
+# libslic3r references symbols that live in the GUI library (log sink), so the tests link libslic3r_gui
+# (test_gui), as fila_manager does.
+target_link_libraries(${_TEST_NAME}_tests test_gui)
 set_property(TARGET ${_TEST_NAME}_tests PROPERTY FOLDER "tests")
 
 add_test(${_TEST_NAME}_tests ${_TEST_NAME}_tests ${CATCH_EXTRA_ARGS})
