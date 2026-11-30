@@ -39,6 +39,8 @@
 #include "I18N.hpp"
 #include "GLCanvas3D.hpp"
 #include "Plater.hpp"
+#include "BackgroundSlicingProcess.hpp"
+#include "McpTools.hpp"
 #include "WebViewDialog.hpp"
 #include "../Utils/Process.hpp"
 #include "format.hpp"
@@ -649,6 +651,7 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
 
         MarkdownTip::ExitTip();
 
+        wxGetApp().mcp_pause_for_gui_shutdown();
         // Plater::reset() tears down every ObjectList node. An open cell editor (e.g. the plate name
         // being renamed) still refers to one of them through the renderer's own item, and shutdown()'s
         // Show(false) kill-focuses that editor, which reads the item back. Close the editor here, while
@@ -1227,6 +1230,7 @@ void MainFrame::update_layout()
 void MainFrame::shutdown()
 {
     BOOST_LOG_TRIVIAL(info) << "enter";
+    wxGetApp().mcp_pause_for_gui_shutdown();
 
     // The rich parameter tooltip is a wxPopupTransientWindow parented to this frame. Both teardown
     // paths funnel through here (app close, and the language-switch GUI rebuild via recreate_GUI),
