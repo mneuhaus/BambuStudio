@@ -5133,10 +5133,8 @@ DynamicPrintConfig PresetBundle::full_fff_config(bool apply_extruder, std::optio
     ConfigOptionInts* filament_volume_map_opt = out.option<ConfigOptionInts>("filament_volume_map");
     if (filament_maps_new.has_value())
         filament_maps = *filament_maps_new;
-    if (filament_volume_maps_new.has_value()) {
+    if (filament_volume_maps_new.has_value())
         filament_volume_maps = *filament_volume_maps_new;
-        out.option<ConfigOptionInts>("filament_volume_map", true)->values = filament_volume_maps;
-    }
     else if (filament_volume_map_opt && filament_volume_map_opt->values.size() == num_filaments)
         filament_volume_maps = filament_volume_map_opt->values;
     //in some middle state, they may be different
@@ -5146,6 +5144,10 @@ DynamicPrintConfig PresetBundle::full_fff_config(bool apply_extruder, std::optio
     if (filament_volume_maps.size() != num_filaments) {
         filament_volume_maps.resize(num_filaments, nvtStandard);
     }
+    // The map goes into the config with one entry per filament, like filament_map below: the slicer
+    // indexes both by filament, and a caller may hand over a map that lagged behind the filament count.
+    if (filament_volume_maps_new.has_value())
+        out.option<ConfigOptionInts>("filament_volume_map", true)->values = filament_volume_maps;
 
     auto* extruder_diameter = dynamic_cast<const ConfigOptionFloatsNullable*>(out.option("nozzle_diameter"));
     // Collect the "compatible_printers_condition" and "inherits" values over all presets (print, filaments, printers) into a single vector.
