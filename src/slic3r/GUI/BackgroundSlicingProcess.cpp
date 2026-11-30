@@ -782,6 +782,19 @@ Print::ApplyStatus BackgroundSlicingProcess::apply(const Model &model, const Dyn
 	// TODO: add partplate config
 	DynamicPrintConfig new_config = config;
 	new_config.apply(*m_current_plate->config());
+	// The plate's filament maps go over the config as they are, and the slicer indexes them by filament:
+	// a map with fewer entries than there are filaments is filled up with the defaults.
+	if (const auto *colours = new_config.option<ConfigOptionStrings>("filament_colour")) {
+		const size_t filament_count = colours->values.size();
+		auto fill_up = [&new_config, filament_count](const char *key, int value, bool only_if_set) {
+			auto *map = new_config.option<ConfigOptionInts>(key);
+			if (map != nullptr && map->values.size() < filament_count && !(only_if_set && map->values.empty()))
+				map->values.resize(filament_count, value);
+		};
+		fill_up("filament_map", 1, false);
+		fill_up("filament_volume_map", int(nvtStandard), false);
+		fill_up("filament_nozzle_map", 0, true);
+	}
 	Print::ApplyStatus invalidated = m_print->apply(model, new_config);
 	if ((invalidated & PrintBase::APPLY_STATUS_INVALIDATED) != 0 && m_print->technology() == ptFFF &&
 		!m_fff_print->is_step_done(psGCodeExport)) {

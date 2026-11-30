@@ -4445,20 +4445,14 @@ void PartPlate::on_filament_added()
 
 void PartPlate::on_filament_deleted(int filament_count, int filament_id)
 {
-    if (m_config.has("filament_map")) {
-        std::vector<int>& filament_maps = m_config.option<ConfigOptionInts>("filament_map")->values;
-        filament_maps.erase(filament_maps.begin() + filament_id);
+    // A plate map may have fewer entries than there are filaments, so the deleted one may not be in it.
+    for (const char *key : {"filament_map", "filament_nozzle_map", "filament_volume_map"}) {
+        if (!m_config.has(key))
+            continue;
+        std::vector<int> &values = m_config.option<ConfigOptionInts>(key)->values;
+        if (filament_id >= 0 && filament_id < (int) values.size())
+            values.erase(values.begin() + filament_id);
     }
-
-	if(m_config.has("filament_nozzle_map")){
-		std::vector<int>& filament_nozzle_map = m_config.option<ConfigOptionInts>("filament_nozzle_map")->values;
-		filament_nozzle_map.erase(filament_nozzle_map.begin() + filament_id);
-	}
-
-	if(m_config.has("filament_volume_map")){
-		std::vector<int>& filament_volume_map = m_config.option<ConfigOptionInts>("filament_volume_map")->values;
-		filament_volume_map.erase(filament_volume_map.begin() + filament_id);
-	}
 
     update_first_layer_print_sequence_when_delete_filament(filament_id);
 }
