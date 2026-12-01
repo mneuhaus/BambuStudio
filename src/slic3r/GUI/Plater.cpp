@@ -20630,6 +20630,32 @@ void Plater::priv::do_send_to_multi_app(bool isall)
 
 }
 
+// Bambu Connect decodes its URL more than once: a "+" in the path arrives there as a blank and the file is
+// not found. The copy it is pointed at therefore gets a name that reads the same however often it is decoded.
+static std::string bambu_connect_file_name(const std::string &name)
+{
+    std::string safe;
+    for (const unsigned char c : name) {
+        const bool keep = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.';
+        if (keep)
+            safe += char(c);
+        else if (!safe.empty() && safe.back() != '_')
+            safe += '_';
+    }
+    while (!safe.empty() && (safe.back() == '_' || safe.back() == '.'))
+        safe.pop_back();
+    return safe.empty() ? "plate" : safe;
+}
+
+// The name shown in Bambu Connect, without the characters that would change the URL when decoded again.
+static std::string bambu_connect_label(std::string name)
+{
+    for (char &c : name)
+        if (c == '+' || c == '%' || c == '&' || c == '#')
+            c = ' ';
+    return name;
+}
+
 // Hands the sliced file of the current plate to Bambu Connect, which sends it to a printer.
 void Plater::priv::on_action_send_to_bambu_connect(SimpleEvent &)
 {
@@ -20651,7 +20677,7 @@ void Plater::priv::on_action_send_to_bambu_connect(SimpleEvent &)
     if (name.empty())
         name = "plate";
     const fs::path folder = fs::temp_directory_path() / "bambu_connect_handoff";
-    const fs::path file   = folder / into_path(name + ".gcode.3mf");
+    const fs::path file   = folder / (bambu_connect_file_name(into_u8(name)) + ".gcode.3mf");
     try {
         fs::create_directories(folder);
         // Copies of earlier hand-offs are dropped after a day.
@@ -20671,7 +20697,7 @@ void Plater::priv::on_action_send_to_bambu_connect(SimpleEvent &)
     }
 
     // See https://wiki.bambulab.com/en/software/third-party-integration
-    const std::string url = "bambu-connect://import-file?path=" + Http::url_encode(file.string()) + "&name=" + Http::url_encode(into_u8(name)) + "&version=1.0.0";
+    const std::string url = "bambu-connect://import-file?path=" + Http::url_encode(file.string()) + "&name=" + Http::url_encode(bambu_connect_label(into_u8(name))) + "&version=1.0.0";
     BOOST_LOG_TRIVIAL(info) << "send to Bambu Connect: " << url;
 #ifdef __APPLE__
     const bool opened = open_url_in_bambu_connect(url.c_str());
